@@ -2,11 +2,13 @@
 
 安全法律法规本地/私有化 RAG 系统。支持上传 `txt/md` 法规文件，后端解析、切块、生成向量并写入 Qdrant；前端提供流式法规问答、引用来源、知识库管理和历史对话。
 
-![1778225959651](image/README/1778225959651.png)
+<img width="2535" height="1243" alt="image" src="https://github.com/user-attachments/assets/ca5ebc51-46cb-4d63-b731-1977968bfa46" />
 
-![1778226004049](image/README/1778226004049.png)
+<img width="2511" height="1255" alt="image" src="https://github.com/user-attachments/assets/fefc46b4-0209-42c4-b6d2-bccfcbe766b4" />
 
-![1778226021208](image/README/1778226021208.png)
+<img width="2516" height="1242" alt="image" src="https://github.com/user-attachments/assets/b16e03e6-f2e2-4b37-be2a-00f5bd65b45c" />
+
+
 
 ## 模型说明
 
