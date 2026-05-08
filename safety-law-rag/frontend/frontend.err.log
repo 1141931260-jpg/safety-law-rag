@@ -1,0 +1,47 @@
+[2m14:52:13[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m Pre-transform error: Failed to resolve import "./SourcePanel" from "src/components/Layout.tsx". Does the file exist?
+  Plugin: [35mvite:import-analysis[39m
+  File: [36mD:/GitHub项目/xiangmu/safety-law-rag/frontend/src/components/Layout.tsx[39m:4:24
+[33m  16 |  }
+  17 |  import Sidebar from "./Sidebar";
+  18 |  import SourcePanel from "./SourcePanel";
+     |                           ^
+  19 |  export default function Layout({ children, page, onNavigate, citations, showSource }) {
+  20 |    return /* @__PURE__ */ jsxDEV("div", { className: "flex h-screen overflow-hidden bg-[var(--color-bg)]", children: [[39m
+[2m14:52:13[22m [31m[1m[vite][22m[39m [31mInternal server error: Failed to resolve import "./SourcePanel" from "src/components/Layout.tsx". Does the file exist?[39m
+  Plugin: [35mvite:import-analysis[39m
+  File: [36mD:/GitHub项目/xiangmu/safety-law-rag/frontend/src/components/Layout.tsx[39m:4:24
+[33m  16 |  }
+  17 |  import Sidebar from "./Sidebar";
+  18 |  import SourcePanel from "./SourcePanel";
+     |                           ^
+  19 |  export default function Layout({ children, page, onNavigate, citations, showSource }) {
+  20 |    return /* @__PURE__ */ jsxDEV("div", { className: "flex h-screen overflow-hidden bg-[var(--color-bg)]", children: [[39m
+      at TransformPluginContext._formatLog (file:///D:/GitHub%E9%A1%B9%E7%9B%AE/xiangmu/safety-law-rag/frontend/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:42553:41)
+      at TransformPluginContext.error (file:///D:/GitHub%E9%A1%B9%E7%9B%AE/xiangmu/safety-law-rag/frontend/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:42550:16)
+      at normalizeUrl (file:///D:/GitHub%E9%A1%B9%E7%9B%AE/xiangmu/safety-law-rag/frontend/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:40529:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///D:/GitHub%E9%A1%B9%E7%9B%AE/xiangmu/safety-law-rag/frontend/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:40648:37
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///D:/GitHub%E9%A1%B9%E7%9B%AE/xiangmu/safety-law-rag/frontend/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:40575:7)
+      at async EnvironmentPluginContainer.transform (file:///D:/GitHub%E9%A1%B9%E7%9B%AE/xiangmu/safety-law-rag/frontend/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:42348:18)
+      at async loadAndTransform (file:///D:/GitHub%E9%A1%B9%E7%9B%AE/xiangmu/safety-law-rag/frontend/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:35740:27)
+      at async viteTransformMiddleware (file:///D:/GitHub%E9%A1%B9%E7%9B%AE/xiangmu/safety-law-rag/frontend/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:37264:24)
+[2m14:52:16[22m [31m[1m[vite][22m[39m [31mInternal server error: Failed to resolve import "./SourcePanel" from "src/components/Layout.tsx". Does the file exist?[39m
+  Plugin: [35mvite:import-analysis[39m
+  File: [36mD:/GitHub项目/xiangmu/safety-law-rag/frontend/src/components/Layout.tsx[39m:4:24
+[33m  16 |  }
+  17 |  import Sidebar from "./Sidebar";
+  18 |  import SourcePanel from "./SourcePanel";
+     |                           ^
+  19 |  export default function Layout({ children, page, onNavigate, citations, showSource }) {
+  20 |    return /* @__PURE__ */ jsxDEV("div", { className: "flex h-screen overflow-hidden bg-[var(--color-bg)]", children: [[39m
+      at TransformPluginContext._formatLog (file:///D:/GitHub%E9%A1%B9%E7%9B%AE/xiangmu/safety-law-rag/frontend/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:42553:41)
+      at TransformPluginContext.error (file:///D:/GitHub%E9%A1%B9%E7%9B%AE/xiangmu/safety-law-rag/frontend/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:42550:16)
+      at normalizeUrl (file:///D:/GitHub%E9%A1%B9%E7%9B%AE/xiangmu/safety-law-rag/frontend/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:40529:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///D:/GitHub%E9%A1%B9%E7%9B%AE/xiangmu/safety-law-rag/frontend/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:40648:37
+      at async Promise.all (index 4)
+      at async TransformPluginContext.transform (file:///D:/GitHub%E9%A1%B9%E7%9B%AE/xiangmu/safety-law-rag/frontend/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:40575:7)
+      at async EnvironmentPluginContainer.transform (file:///D:/GitHub%E9%A1%B9%E7%9B%AE/xiangmu/safety-law-rag/frontend/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:42348:18)
+      at async loadAndTransform (file:///D:/GitHub%E9%A1%B9%E7%9B%AE/xiangmu/safety-law-rag/frontend/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:35740:27)
+      at async viteTransformMiddleware (file:///D:/GitHub%E9%A1%B9%E7%9B%AE/xiangmu/safety-law-rag/frontend/node_modules/vite/dist/node/chunks/dep-Dq2t6Dq0.js:37264:24)
