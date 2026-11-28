@@ -2,14 +2,14 @@ package api
 
 import (
 	"bufio"
+	"context"
 	"database/sql"
 	"encoding/json"
-	"fmt"
-	"net/url"
 
 	"github.com/gofiber/fiber/v2"
 
 	"safety-law-rag/backend/internal/rag"
+	"safety-law-rag/backend/internal/sse"
 )
 
 type ChatHandler struct {
@@ -32,15 +32,21 @@ func (h *ChatHandler) Chat(c *fiber.Ctx) error {
 	if req.Question == "" {
 		return fiber.NewError(400, "question is required")
 	}
-	answer, citations, cid, err := h.Rag.Ask(c.UserContext(), req.ConversationID, req.Question)
+	res, err := h.Rag.Ask(c.UserContext(), req.ConversationID, req.Question)
 	if err != nil {
 		return err
 	}
-	return c.JSON(fiber.Map{"conversation_id": cid, "answer": answer, "citations": citations})
+	return c.JSON(fiber.Map{
+		"conversation_id": res.ConversationID,
+		"answer":          res.Answer,
+		"citations":       res.Citations,
+		"analysis":        res.Trace,
+		"verification":    res.Verification,
+	})
 }
 
 func (h *ChatHandler) Stream(c *fiber.Ctx) error {
-	question, _ := url.QueryUnescape(c.Query("question"))
+	question := c.Query("question")
 	cid := c.Query("conversation_id")
 	if question == "" {
 		return fiber.NewError(400, "question is required")
@@ -49,30 +55,43 @@ func (h *ChatHandler) Stream(c *fiber.Ctx) error {
 	c.Set("Content-Type", "text/event-stream; charset=utf-8")
 	c.Set("Cache-Control", "no-cache")
 	c.Set("Connection", "keep-alive")
-	ctx := c.UserContext()
+	c.Set("X-Accel-Buffering", "no")
+	parentCtx := c.UserContext()
 	c.Context().SetBodyStreamWriter(func(w *bufio.Writer) {
-		write := func(event string, data interface{}) {
-			var payload string
-			if s, ok := data.(string); ok {
-				payload = s
-			} else {
-				b, _ := json.Marshal(data)
-				payload = string(b)
+		ctx, cancel := context.WithCancel(parentCtx)
+		defer cancel()
+
+		write := func(event string, data any) error {
+			if err := sse.WriteEvent(w, event, data); err != nil {
+				cancel()
+				return err
 			}
-			fmt.Fprintf(w, "event: %s\ndata: %s\n\n", event, payload)
-			w.Flush()
-		}
-		citations, conversationID, err := h.Rag.AskStream(ctx, cid, question, func(token string) error {
-			write("token", token)
 			return nil
+		}
+
+		res, err := h.Rag.AskStream(ctx, cid, question, func(token string) error {
+			return write("token", map[string]string{"delta": token})
 		})
 		if err != nil {
-			write("app_error", err.Error())
+			if ctx.Err() != nil {
+				return
+			}
+			_ = write("app_error", map[string]string{"error": err.Error()})
 			return
 		}
-		write("conversation", map[string]string{"conversation_id": conversationID})
-		write("citations", citations)
-		write("done", "[DONE]")
+		if err := write("conversation", map[string]string{"conversation_id": res.ConversationID}); err != nil {
+			return
+		}
+		if err := write("analysis", res.Trace); err != nil {
+			return
+		}
+		if err := write("citations", res.Citations); err != nil {
+			return
+		}
+		if err := write("verification", res.Verification); err != nil {
+			return
+		}
+		_ = write("done", map[string]bool{"done": true})
 	})
 	return nil
 }
@@ -89,7 +108,7 @@ func (h *ChatHandler) ListConversations(c *fiber.Ctx) error {
 	}
 	defer rows.Close()
 
-	var items []fiber.Map
+	items := make([]fiber.Map, 0)
 	for rows.Next() {
 		var id, title, createdAt, lastMessageAt string
 		var messageCount int
@@ -114,30 +133,43 @@ func (h *ChatHandler) GetConversation(c *fiber.Ctx) error {
 		return fiber.NewError(404, "conversation not found")
 	}
 
-	rows, err := h.DB.Query(`SELECT id,role,content,citations,created_at FROM messages WHERE conversation_id=? ORDER BY created_at,id`, id)
+	rows, err := h.DB.Query(`SELECT id,role,content,citations,COALESCE(analysis_json,''),COALESCE(verification_json,''),created_at FROM messages WHERE conversation_id=? ORDER BY created_at,id`, id)
 	if err != nil {
 		return err
 	}
 	defer rows.Close()
 
-	var messages []fiber.Map
+	messages := make([]fiber.Map, 0)
 	for rows.Next() {
-		var msgID, role, content, created string
+		var msgID, role, content, analysisRaw, verificationRaw, created string
 		var citationsRaw sql.NullString
-		if err := rows.Scan(&msgID, &role, &content, &citationsRaw, &created); err != nil {
+		if err := rows.Scan(&msgID, &role, &content, &citationsRaw, &analysisRaw, &verificationRaw, &created); err != nil {
 			return err
 		}
 		citations := []rag.Citation{}
 		if citationsRaw.Valid && citationsRaw.String != "" {
 			_ = json.Unmarshal([]byte(citationsRaw.String), &citations)
 		}
-		messages = append(messages, fiber.Map{
+		item := fiber.Map{
 			"id":         msgID,
 			"role":       role,
 			"content":    content,
 			"citations":  citations,
 			"created_at": created,
-		})
+		}
+		if analysisRaw != "" {
+			var trace rag.RetrievalTrace
+			if json.Unmarshal([]byte(analysisRaw), &trace) == nil {
+				item["analysis"] = trace
+			}
+		}
+		if verificationRaw != "" {
+			var ver rag.VerificationResult
+			if json.Unmarshal([]byte(verificationRaw), &ver) == nil {
+				item["verification"] = ver
+			}
+		}
+		messages = append(messages, item)
 	}
 
 	return c.JSON(fiber.Map{
@@ -146,4 +178,25 @@ func (h *ChatHandler) GetConversation(c *fiber.Ctx) error {
 		"created_at": createdAt,
 		"messages":   messages,
 	})
+}
+
+func (h *ChatHandler) DeleteConversation(c *fiber.Ctx) error {
+	id := c.Params("id")
+	result, err := h.DB.Exec(`DELETE FROM messages WHERE conversation_id=?`, id)
+	if err != nil {
+		return err
+	}
+	_, _ = result.RowsAffected()
+	result, err = h.DB.Exec(`DELETE FROM conversations WHERE id=?`, id)
+	if err != nil {
+		return err
+	}
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if affected == 0 {
+		return fiber.NewError(404, "conversation not found")
+	}
+	return c.JSON(fiber.Map{"id": id, "deleted": true})
 }

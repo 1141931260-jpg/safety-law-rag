@@ -1,136 +1,63 @@
-# safety-law-rag
+# EHS 合规智审 (`safety-law-rag` V2)
 
-安全法律法规本地/私有化 RAG 系统。支持上传 `txt/md` 法规文件，后端解析、切块、生成向量并写入 Qdrant；前端提供流式法规问答、引用来源、知识库管理和历史对话。
+本地/私有化 **EHS 法规溯源问答 + SOP 合规差距自查** 双引擎系统，支持 Web 与 Windows 桌面端（内置 Qdrant、零 Docker、零 Python 运行时依赖）。
 
-<img width="2535" height="1243" alt="image" src="https://github.com/user-attachments/assets/ca5ebc51-46cb-4d63-b731-1977968bfa46" />
+## 核心能力
 
-<img width="2511" height="1255" alt="image" src="https://github.com/user-attachments/assets/fefc46b4-0209-42c4-b6d2-bccfcbe766b4" />
+### 1. 法规溯源问答（生产级防幻觉 RAG）
+- **法规元数据与效力管理**：支持上传 `txt / md / pdf` 与手动录入，自动抽取标准号（如 `GB 30871-2022`）与施行日期，支持在线切换 `现行有效 / 已废止 / 尚未施行`，常规问答自动屏蔽已废止法规（历史对比查询自动放开）。
+- **层级切块与纯净原文**：按法律体（`第X章 / 节 / 条`）与国标体（`5 / 5.1 / 5.1.5`）层级切分，独立存储结构化面包屑路径，保持原始条款文本纯净不破坏前端高亮。
+- **三路混合检索 + 可选 Rerank**：精确条款匹配 + 纯 Go 中文二元 BM25 + Qdrant 向量召回 → RRF 融合 → 可选 `/v1/rerank` 重排（未配置时优雅降级）。
+- **低分拒答与引文后置核验**：多维分数低于阈值时直接拦截不调用大模型；生成后自动校验 `[N]` 编号越界与回答中出现的条款号是否真实存在于召回原文，未通过项高亮标出 `unverified`。
+- **原子重索引**：先全量 Embedding 与 Qdrant Upsert，再事务切换 SQLite chunks 并清理旧点，中途失败不丢索引。
 
-<img width="2516" height="1242" alt="image" src="https://github.com/user-attachments/assets/b16e03e6-f2e2-4b37-be2a-00f5bd65b45c" />
+### 2. SOP 合规体检（左右分屏复核台）
+- **纯 Go 锚点解析**：上传 `.docx / .pdf / .md / .txt`，逐段及逐表格行提取为 `[P0001]` / `[T01R01]` 锚点（`.docx` 自动跳过 Word 修订删除 `<w:del>`）。
+- **内置国标核查清单**：首版内置 **GB 30871-2022 动火作业 18 条核心刚性规则**（含旧版 2014 典型陷阱检测，如 30min vs 60min、严禁水封/关阀代盲板、特级防爆影像采集等）。
+- **并发批处理 + 两道代码级硬校验**：
+  - 后台独立并发核查（单批故障隔离标 `needs_review`），SSE 实时推送进度与结果，支持切页/刷新重连；
+  - **硬校验 1（零假法条）**：国标标准号、条款号与权威原文全部按 `rule_id` 从本地库强制回填；
+  - **硬校验 2（防篡改引文）**：代码校验模型摘录的 `sop_quote` 是否真实位于目标 `[Pxxxx]` 段落，不通过自动标 `unverified`。
+- **复核闭环与报告导出**：点击右侧问题卡片自动平滑滚动并高亮左侧 SOP 原文；支持 `采纳修订 / 标记误报` 人工复核持久化，以及一键导出防公式注入的《合规差距自查报告.xlsx》。
 
-
-
-## 模型说明
-
-- 对话模型基于 DeepSeek v4。
-- 向量模型使用 OpenAI-compatible Embedding 接口，可在 `backend/.env` 中配置。
+### 3. 离线自动化评测 (`eval/`)
+- 内置 25 题 EHS 问答集（含 5 道越界拒答陷阱题）与 3 份埋雷动火作业 SOP 样本，纯 Python 标准库运行 `eval/eval_rag.py` 与 `eval/eval_audit.py` 自动生成 Markdown 评测报告。
 
 ## 技术栈
 
-- 后端：Go、Fiber v2、SQLite、Qdrant REST、OpenAI-compatible Chat/Embedding、SSE
-- 前端：React、TypeScript、Vite、Tailwind CSS v4、`@tailwindcss/vite`
-- 部署：Docker Compose 启动 Qdrant
+- **后端**：Go 1.26、Fiber v2、SQLite (`modernc.org/sqlite`, WAL + 版本化迁移)、Qdrant REST、OpenAI-compatible Chat/Embedding/Rerank、SSE、`excelize/v2`
+- **前端**：React 19、TypeScript、Vite 6、Tailwind CSS v4
+- **桌面端**：Electron 35 + electron-builder（内置 `qdrant.exe` + 单二进制 `backend.exe`，运行数据隔离在 `userData` 目录）
 
-## 目录结构
-
-```text
-safety-law-rag/
-  README.md
-  docker-compose.yml
-  image/
-    app-chat.png
-  backend/
-  frontend/
-```
-
-## 本地启动
+## 本地开发启动
 
 ### 1. 启动 Qdrant
-
 ```bash
+cd safety-law-rag
 docker compose up -d
 ```
 
 ### 2. 配置后端环境变量
-
-```bash
-cd backend
+```powershell
+cd safety-law-rag\backend
 copy ..\.env.example .env
 ```
+按需填写 `LLM_*`、`EMBEDDING_*` 以及可选的 `RERANK_*`（兼容硅基流动 / Jina / 百炼 `/v1/rerank`）。
 
-按需填写 `.env` 中的 LLM 和 Embedding 配置。
-
-### 3. 启动后端
-
-```bash
-cd backend
-go mod tidy
+### 3. 启动后端与前端
+```powershell
+# 后端（默认 :8080）
+cd safety-law-rag\backend
 go run ./cmd/server
-```
 
-默认监听 `http://localhost:8080`。
-
-### 4. 启动前端
-
-```bash
-cd frontend
+# 前端（默认 :5173）
+cd safety-law-rag\frontend
 npm install
 npm run dev
 ```
 
-默认访问 `http://localhost:5173`。
+## 主要 API
 
-## API 简要说明
-
-- `GET /api/health`：健康检查
-- `POST /api/documents/upload`：上传 `txt/md` 文件
-- `GET /api/documents`：文档列表
-- `POST /api/documents/:id/ingest`：解析、切块、向量化并入库
-- `POST /api/chat`：非流式问答
-- `GET /api/chat/stream`：SSE 流式问答
-- `GET /api/conversations`：历史对话列表
-- `GET /api/conversations/:id`：历史对话详情
-
-## 功能
-
-- 上传并索引 `txt/md` 法规文件
-- 本地 SQLite 保存文档、切片、消息和历史对话
-- Qdrant 向量检索法规片段
-- 基于 DeepSeek v4 的流式法规问答
-- 右侧引用来源展示，可折叠/展开
-- 历史对话列表，支持点击恢复对话
-- 主题化知识库与历史列表滚动条
-
-## 常见问题
-
-### Qdrant 连接失败
-
-确认已执行：
-
-```bash
-docker compose up -d
-```
-
-并检查 `.env`：
-
-```env
-QDRANT_URL=http://localhost:6333
-```
-
-### Embedding 或 LLM 未配置
-
-请填写：
-
-```env
-LLM_BASE_URL=
-LLM_API_KEY=
-LLM_MODEL=
-EMBEDDING_BASE_URL=
-EMBEDDING_API_KEY=
-EMBEDDING_MODEL=
-```
-
-### PDF 能否上传
-
-当前版本仅支持 `txt/md`，PDF 会返回：
-
-```text
-PDF parsing is not implemented yet
-```
-
-## 后续 TODO
-
-- PDF 解析
-- 文档删除与重新索引
-- 更细粒度引用定位
-- 更完善的错误提示
+- **知识库**：`POST /api/documents/upload`、`POST /api/documents/manual`、`GET /api/documents`、`GET /api/documents/:id`、`PUT /api/documents/:id/content`、`PUT /api/documents/:id/metadata`、`DELETE /api/documents/:id`
+- **法规问答**：`POST /api/chat`、`GET /api/chat/stream`、`GET /api/conversations`、`GET /api/conversations/:id`、`DELETE /api/conversations/:id`
+- **SOP 合规体检**：`GET /api/audit/checklists`、`POST /api/audit/jobs`、`GET /api/audit/jobs`、`GET /api/audit/jobs/:id`、`GET /api/audit/jobs/:id/stream`、`PATCH /api/audit/findings/:id/review`、`GET /api/audit/jobs/:id/export`

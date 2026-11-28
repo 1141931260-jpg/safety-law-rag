@@ -1,0 +1,47 @@
+{
+  "name": "safety-law-rag-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "prepare:release": "powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1",
+    "start": "electron .",
+    "start:release": "npm run prepare:release && electron .",
+    "dist": "npm run prepare:release && electron-builder --win dir",
+    "zip": "powershell -ExecutionPolicy Bypass -File scripts/package-zip.ps1",
+    "dist:zip": "npm run dist && npm run zip"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "local.safety-law-rag.desktop",
+    "productName": "safety-law-rag",
+    "directories": {
+      "output": "dist-win"
+    },
+    "files": [
+      "main.js",
+      "package.json",
+      "assets/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "release",
+        "to": "release"
+      },
+      {
+        "from": "assets",
+        "to": "assets"
+      }
+    ],
+    "win": {
+      "target": [
+        "dir"
+      ],
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false
+    }
+  }
+}

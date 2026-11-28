@@ -65,6 +65,9 @@ func (q *Qdrant) EnsureCollection(ctx context.Context) error {
 }
 
 func (q *Qdrant) Upsert(ctx context.Context, points []Point) error {
+	if len(points) == 0 {
+		return nil
+	}
 	items := make([]map[string]interface{}, 0, len(points))
 	for _, p := range points {
 		items = append(items, map[string]interface{}{"id": p.ID, "vector": p.Vector, "payload": p.Payload})
@@ -84,8 +87,106 @@ func (q *Qdrant) Upsert(ctx context.Context, points []Point) error {
 	return nil
 }
 
+func (q *Qdrant) DeleteByDocumentID(ctx context.Context, documentID string) error {
+	body, _ := json.Marshal(map[string]interface{}{
+		"filter": map[string]interface{}{
+			"must": []map[string]interface{}{
+				{
+					"key": "document_id",
+					"match": map[string]interface{}{
+						"value": documentID,
+					},
+				},
+			},
+		},
+	})
+	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, q.BaseURL+"/collections/"+q.Collection+"/points/delete?wait=true", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := q.Client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode >= 300 {
+		b, _ := io.ReadAll(resp.Body)
+		return fmt.Errorf("qdrant delete failed: status=%d body=%s", resp.StatusCode, string(b))
+	}
+	return nil
+}
+
+func (q *Qdrant) DeleteByPointIDs(ctx context.Context, pointIDs []string) error {
+	if len(pointIDs) == 0 {
+		return nil
+	}
+	body, _ := json.Marshal(map[string]interface{}{
+		"points": pointIDs,
+	})
+	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, q.BaseURL+"/collections/"+q.Collection+"/points/delete?wait=true", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := q.Client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode >= 300 {
+		b, _ := io.ReadAll(resp.Body)
+		return fmt.Errorf("qdrant delete by point ids failed: status=%d body=%s", resp.StatusCode, string(b))
+	}
+	return nil
+}
+
+func (q *Qdrant) SetPayloadByDocumentID(ctx context.Context, documentID string, payload map[string]interface{}) error {
+	body, _ := json.Marshal(map[string]interface{}{
+		"payload": payload,
+		"filter": map[string]interface{}{
+			"must": []map[string]interface{}{
+				{
+					"key": "document_id",
+					"match": map[string]interface{}{
+						"value": documentID,
+					},
+				},
+			},
+		},
+	})
+	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, q.BaseURL+"/collections/"+q.Collection+"/points/payload?wait=true", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := q.Client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode >= 300 {
+		b, _ := io.ReadAll(resp.Body)
+		return fmt.Errorf("qdrant set payload failed: status=%d body=%s", resp.StatusCode, string(b))
+	}
+	return nil
+}
+
 func (q *Qdrant) Search(ctx context.Context, vector []float32, topK int) ([]SearchResult, error) {
-	body, _ := json.Marshal(map[string]interface{}{"vector": vector, "limit": topK, "with_payload": true})
+	return q.SearchWithFilter(ctx, vector, topK, false)
+}
+
+func (q *Qdrant) SearchWithFilter(ctx context.Context, vector []float32, topK int, includeAbolished bool) ([]SearchResult, error) {
+	reqPayload := map[string]interface{}{
+		"vector":       vector,
+		"limit":        topK,
+		"with_payload": true,
+	}
+	if !includeAbolished {
+		// must_not abolished stays compatible with legacy points that lack law_status.
+		reqPayload["filter"] = map[string]interface{}{
+			"must_not": []map[string]interface{}{
+				{
+					"key": "law_status",
+					"match": map[string]interface{}{
+						"value": "abolished",
+					},
+				},
+			},
+		}
+	}
+	body, _ := json.Marshal(reqPayload)
 	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, q.BaseURL+"/collections/"+q.Collection+"/points/search", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := q.Client.Do(req)
@@ -93,6 +194,10 @@ func (q *Qdrant) Search(ctx context.Context, vector []float32, topK int) ([]Sear
 		return nil, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode >= 300 {
+		b, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("qdrant search failed: status=%d body=%s", resp.StatusCode, string(b))
+	}
 	var out struct {
 		Result []struct {
 			Score   float64                `json:"score"`
@@ -101,9 +206,6 @@ func (q *Qdrant) Search(ctx context.Context, vector []float32, topK int) ([]Sear
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
 		return nil, err
-	}
-	if resp.StatusCode >= 300 {
-		return nil, fmt.Errorf("qdrant search failed: status=%d", resp.StatusCode)
 	}
 	var results []SearchResult
 	for _, r := range out.Result {

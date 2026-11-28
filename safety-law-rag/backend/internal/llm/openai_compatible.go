@@ -67,6 +67,104 @@ func (c *OpenAICompatible) Chat(ctx context.Context, messages []Message) (string
 	return out.Choices[0].Message.Content, nil
 }
 
+// ChatJSON calls the chat completions endpoint requesting JSON output with retry on 429/5xx.
+func (c *OpenAICompatible) ChatJSON(ctx context.Context, messages []Message) (string, Usage, error) {
+	if c.BaseURL == "" || c.Model == "" {
+		return "", Usage{}, errors.New("大模型服务未配置，请在 backend/.env 中填写 LLM_BASE_URL 和 LLM_MODEL")
+	}
+	body, _ := json.Marshal(map[string]interface{}{
+		"model":           c.Model,
+		"messages":        messages,
+		"temperature":     0.1,
+		"stream":          false,
+		"response_format": map[string]string{"type": "json_object"},
+	})
+
+	var lastErr error
+	for attempt := 1; attempt <= 3; attempt++ {
+		req, err := c.request(ctx, body)
+		if err != nil {
+			return "", Usage{}, err
+		}
+		resp, err := c.Client.Do(req)
+		if err != nil {
+			lastErr = err
+			if attempt < 3 && ctx.Err() == nil {
+				select {
+				case <-ctx.Done():
+					return "", Usage{}, ctx.Err()
+				case <-time.After(time.Duration(attempt) * time.Second):
+				}
+				continue
+			}
+			return "", Usage{}, err
+		}
+
+		b, readErr := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if readErr != nil {
+			lastErr = readErr
+			if attempt < 3 && ctx.Err() == nil {
+				continue
+			}
+			return "", Usage{}, readErr
+		}
+
+		// Some OpenAI-compatible gateways reject response_format; retry once without it on HTTP 400.
+		if resp.StatusCode == http.StatusBadRequest && attempt == 1 && strings.Contains(strings.ToLower(string(b)), "response_format") {
+			body, _ = json.Marshal(map[string]interface{}{
+				"model":       c.Model,
+				"messages":    messages,
+				"temperature": 0.1,
+				"stream":      false,
+			})
+			continue
+		}
+
+		if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
+			lastErr = formatAPIError("llm json api error", resp.StatusCode, b)
+			if attempt < 3 && ctx.Err() == nil {
+				select {
+				case <-ctx.Done():
+					return "", Usage{}, ctx.Err()
+				case <-time.After(time.Duration(attempt*2) * time.Second):
+				}
+				continue
+			}
+			return "", Usage{}, lastErr
+		}
+		if resp.StatusCode >= 300 {
+			return "", Usage{}, formatAPIError("llm json api error", resp.StatusCode, b)
+		}
+
+		var out struct {
+			Choices []struct {
+				Message Message `json:"message"`
+			} `json:"choices"`
+			Usage Usage `json:"usage"`
+		}
+		if err := json.Unmarshal(b, &out); err != nil {
+			return "", Usage{}, err
+		}
+		if len(out.Choices) == 0 {
+			return "", Usage{}, errors.New("llm api returned empty choices")
+		}
+		return stripJSONFence(out.Choices[0].Message.Content), out.Usage, nil
+	}
+	return "", Usage{}, lastErr
+}
+
+func stripJSONFence(s string) string {
+	s = strings.TrimSpace(s)
+	if strings.HasPrefix(s, "```") {
+		if nl := strings.IndexByte(s, '\n'); nl >= 0 {
+			s = s[nl+1:]
+		}
+		s = strings.TrimSuffix(strings.TrimSpace(s), "```")
+	}
+	return strings.TrimSpace(s)
+}
+
 func (c *OpenAICompatible) ChatStream(ctx context.Context, messages []Message, onToken func(token string) error) error {
 	if c.BaseURL == "" || c.Model == "" {
 		return errors.New("大模型服务未配置，请在 backend/.env 中填写 LLM_BASE_URL 和 LLM_MODEL")
@@ -142,7 +240,13 @@ func formatAPIError(prefix string, status int, body []byte) error {
 }
 
 func (c *OpenAICompatible) request(ctx context.Context, body []byte) (*http.Request, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.BaseURL+"/v1/chat/completions", bytes.NewReader(body))
+	endpoint := c.BaseURL
+	if strings.HasSuffix(endpoint, "/v1") {
+		endpoint += "/chat/completions"
+	} else {
+		endpoint += "/v1/chat/completions"
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
 	if err != nil {
 		return nil, err
 	}

@@ -1,0 +1,89 @@
+[
+  {
+    "sample_id": "sop-01",
+    "file": "sop_samples/sop_01_legacy_2014_traps.md",
+    "description": "旧版2014陷阱样本：埋入7处典型旧版数值/遗漏（含60min间隔、60min中断、一级24h/二级7天、关阀水封代盲板、气瓶3m/5m、缺失防火堤特级、缺失防爆视频、遗漏公休日/夜间升级）",
+    "standard_code": "GB 30871-2022",
+    "category": "动火作业",
+    "expected_defect_rules": [
+      "GB30871-HW-01",
+      "GB30871-HW-02",
+      "GB30871-HW-03",
+      "GB30871-HW-04",
+      "GB30871-HW-05",
+      "GB30871-HW-07",
+      "GB30871-HW-09",
+      "GB30871-HW-10"
+    ],
+    "expected_compliant_rules": [
+      "GB30871-HW-06",
+      "GB30871-HW-08",
+      "GB30871-HW-11",
+      "GB30871-HW-12",
+      "GB30871-HW-13",
+      "GB30871-HW-14",
+      "GB30871-HW-15",
+      "GB30871-HW-16",
+      "GB30871-HW-17",
+      "GB30871-HW-18"
+    ]
+  },
+  {
+    "sample_id": "sop-02",
+    "file": "sop_samples/sop_02_minimal_missing.md",
+    "description": "简陋缺失样本：缺失气体合格指标、15m/30m排放限制、监护人持证/专职、五级风、多点取样、完工火种复查等6项",
+    "standard_code": "GB 30871-2022",
+    "category": "动火作业",
+    "expected_defect_rules": [
+      "GB30871-HW-06",
+      "GB30871-HW-08",
+      "GB30871-HW-11",
+      "GB30871-HW-14",
+      "GB30871-HW-17",
+      "GB30871-HW-18"
+    ],
+    "expected_compliant_rules": [
+      "GB30871-HW-01",
+      "GB30871-HW-02",
+      "GB30871-HW-03",
+      "GB30871-HW-04",
+      "GB30871-HW-05",
+      "GB30871-HW-07",
+      "GB30871-HW-09",
+      "GB30871-HW-10",
+      "GB30871-HW-12",
+      "GB30871-HW-13",
+      "GB30871-HW-15",
+      "GB30871-HW-16"
+    ]
+  },
+  {
+    "sample_id": "sop-03",
+    "file": "sop_samples/sop_03_high_compliance.md",
+    "description": "高合规对照组：仅埋2处细微偏差（二级动火票96h、六级风停露天动火），用于精确衡量误报率",
+    "standard_code": "GB 30871-2022",
+    "category": "动火作业",
+    "expected_defect_rules": [
+      "GB30871-HW-03",
+      "GB30871-HW-14"
+    ],
+    "expected_compliant_rules": [
+      "GB30871-HW-01",
+      "GB30871-HW-02",
+      "GB30871-HW-04",
+      "GB30871-HW-05",
+      "GB30871-HW-06",
+      "GB30871-HW-07",
+      "GB30871-HW-08",
+      "GB30871-HW-09",
+      "GB30871-HW-10",
+      "GB30871-HW-11",
+      "GB30871-HW-12",
+      "GB30871-HW-13",
+      "GB30871-HW-15",
+      "GB30871-HW-16",
+      "GB30871-HW-17",
+      "GB30871-HW-18"
+    ]
+  }
+]

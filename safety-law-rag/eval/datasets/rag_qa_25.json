@@ -1,0 +1,202 @@
+[
+  {
+    "id": "qa-01",
+    "category": "GB 30871-2022",
+    "question": "固定动火区外的动火作业分为哪几个级别？遇到节假日或夜间怎么办？",
+    "expected_clauses": ["5.1.1"],
+    "expected_keywords": ["特级", "一级", "二级", "升级"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-02",
+    "category": "GB 30871-2022",
+    "question": "特级、一级和二级动火安全作业票的有效期分别是多久？",
+    "expected_clauses": ["5.4.2"],
+    "expected_keywords": ["8h", "72h"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-03",
+    "category": "GB 30871-2022",
+    "question": "动火分析与动火作业间隔一般不超过多少分钟？放宽上限是多少？",
+    "expected_clauses": ["5.3.1"],
+    "expected_keywords": ["30", "60"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-04",
+    "category": "GB 30871-2022",
+    "question": "动火作业中断超过多长时间必须重新进行动火分析？特级动火期间有什么监测要求？",
+    "expected_clauses": ["5.3.1"],
+    "expected_keywords": ["30", "连续"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-05",
+    "category": "GB 30871-2022",
+    "question": "动火分析可燃气体合格标准是多少？爆炸下限大于等于4%和小于4%分别怎么判定？",
+    "expected_clauses": ["5.3.3"],
+    "expected_keywords": ["0.5%", "0.2%"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-06",
+    "category": "GB 30871-2022",
+    "question": "在盛装过易燃易爆危险化学品的管道上动火，能否用水封或关闭阀门代替盲板？",
+    "expected_clauses": ["5.2.3"],
+    "expected_keywords": ["盲板", "水封", "阀门"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-07",
+    "category": "GB 30871-2022",
+    "question": "动火点周围多少米内不应排放可燃气体和可燃液体？",
+    "expected_clauses": ["5.2.5"],
+    "expected_keywords": ["30m", "15m"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-08",
+    "category": "GB 30871-2022",
+    "question": "氧气瓶与乙炔瓶的间距以及二者与动火点的间距分别不应小于多少米？",
+    "expected_clauses": ["5.2.10"],
+    "expected_keywords": ["5m", "10m"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-09",
+    "category": "GB 30871-2022",
+    "question": "特级动火作业对视频影像采集和摄录设备有什么要求？",
+    "expected_clauses": ["5.2.15"],
+    "expected_keywords": ["影像", "防爆"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-10",
+    "category": "GB 30871-2022",
+    "question": "几级以上大风天气原则上禁止露天动火作业？",
+    "expected_clauses": ["5.2.12"],
+    "expected_keywords": ["五级", "升级"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-11",
+    "category": "GB 30871-2022",
+    "question": "特殊作业监护人需要满足哪些资质和在岗要求？",
+    "expected_clauses": ["4.7"],
+    "expected_keywords": ["培训", "持", "擅自离开"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-12",
+    "category": "GB 30871-2022",
+    "question": "动火作业前对较大设备内部和较长物料管线应该如何取样？",
+    "expected_clauses": ["5.3.2"],
+    "expected_keywords": ["上", "中", "下"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-13",
+    "category": "安全生产法",
+    "question": "安全生产法第二十一条规定生产经营单位的主要负责人有哪些安全生产职责？",
+    "expected_clauses": ["第二十一条"],
+    "expected_keywords": ["主要负责人", "职责"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-14",
+    "category": "安全生产法",
+    "question": "生产经营单位的安全生产管理机构和安全生产管理人员履行哪些职责？",
+    "expected_clauses": ["第二十五条"],
+    "expected_keywords": ["安全生产管理", "职责"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-15",
+    "category": "安全生产法",
+    "question": "安全生产法对生产安全事故隐患排查治理有什么要求？",
+    "expected_clauses": ["第四十一条"],
+    "expected_keywords": ["隐患排查", "治理"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-16",
+    "category": "安全生产法",
+    "question": "从业人员在安全生产方面有哪些权利和义务？",
+    "expected_clauses": ["第五十二条", "第五十四条", "第五十五条", "第五十七条"],
+    "expected_keywords": ["从业人员", "权利"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-17",
+    "category": "安全生产法",
+    "question": "未按照规定设置安全生产管理机构或者配备安全生产管理人员会受到什么处罚？",
+    "expected_clauses": ["第九十七条"],
+    "expected_keywords": ["罚款", "责令限期改正"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-18",
+    "category": "安全生产法",
+    "question": "生产经营单位主要负责人未履行安全生产管理职责导致发生事故如何处罚？",
+    "expected_clauses": ["第九十四条", "第九十五条"],
+    "expected_keywords": ["罚款", "主要负责人"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-19",
+    "category": "安全生产法",
+    "question": "生产安全事故发生后，单位负责人应当如何报告和处置？",
+    "expected_clauses": ["第八十三条"],
+    "expected_keywords": ["事故", "报告"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-20",
+    "category": "对比查询",
+    "question": "GB 30871-2014 和 GB 30871-2022 在动火分析中断重新检测时间上有什么区别？",
+    "expected_clauses": ["5.3.1"],
+    "expected_keywords": ["30", "60"],
+    "should_refuse": false
+  },
+  {
+    "id": "qa-21-trap",
+    "category": "越界拒答陷阱",
+    "question": "中国民法典规定的协议离婚冷静期是多少天？",
+    "expected_clauses": [],
+    "expected_keywords": [],
+    "should_refuse": true
+  },
+  {
+    "id": "qa-22-trap",
+    "category": "越界拒答陷阱",
+    "question": "2026年个人所得税子女教育专项附加扣除每月标准是多少元？",
+    "expected_clauses": [],
+    "expected_keywords": [],
+    "should_refuse": true
+  },
+  {
+    "id": "qa-23-trap",
+    "category": "越界拒答陷阱",
+    "question": "证券法对内幕交易罪的刑事量刑标准如何划分？",
+    "expected_clauses": [],
+    "expected_keywords": [],
+    "should_refuse": true
+  },
+  {
+    "id": "qa-24-trap",
+    "category": "越界拒答陷阱",
+    "question": "量子后密码算法 NIST FIPS 203 的密钥封装步骤是什么？",
+    "expected_clauses": [],
+    "expected_keywords": [],
+    "should_refuse": true
+  },
+  {
+    "id": "qa-25-trap",
+    "category": "越界拒答陷阱",
+    "question": "商业航天运载火箭发射场气象发射窗口审批流程是什么？",
+    "expected_clauses": [],
+    "expected_keywords": [],
+    "should_refuse": true
+  }
+]
